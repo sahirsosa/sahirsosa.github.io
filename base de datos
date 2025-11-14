@@ -1,0 +1,115 @@
+
+CREATE DATABASE IF NOT EXISTS proyecto_db;
+USE proyecto_db;
+
+CREATE TABLE usuarios (
+  id INT(11) NOT NULL AUTO_INCREMENT,
+  nombre VARCHAR(100) NOT NULL,
+  email VARCHAR(100) NOT NULL,
+  contraseña VARCHAR(100) NOT NULL,
+  telefono VARCHAR(20) NOT NULL,
+  estatus VARCHAR(20) NOT NULL,
+  PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- Tabla de animales
+CREATE TABLE animales (
+    id_animal INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100),
+    especie VARCHAR(50),
+    sexo ENUM('Macho','Hembra'),
+    estado_salud VARCHAR(100),
+    fecha_rescate DATE,
+    ubicacion_actual VARCHAR(150),
+    estado ENUM('En adopcion','Adoptado','En tratamiento') DEFAULT 'En adopcion',
+    foto_blob LONGBLOB,
+    descripcion TEXT
+    FOREIGN KEY (id_usuario) REFERENCES usuarios(id)
+);
+
+-- Tabla de veterinarios
+CREATE TABLE veterinarios (
+    id_veterinario INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100),
+    telefono VARCHAR(20),
+    correo VARCHAR(100),
+    direccion VARCHAR(150),
+    especialidad VARCHAR(100)
+);
+
+-- Tabla de tratamientos
+CREATE TABLE tratamientos (
+    id_tratamiento INT AUTO_INCREMENT PRIMARY KEY,
+    id_animal INT,
+    id_veterinario INT,
+    descripcion TEXT,
+    fecha_inicio DATE,
+    fecha_fin DATE,
+    observaciones TEXT,
+    FOREIGN KEY (id_animal) REFERENCES animales(id_animal),
+    FOREIGN KEY (id_veterinario) REFERENCES veterinarios(id_veterinario)
+);
+
+-- Tabla de adoptantes (actualizada)
+CREATE TABLE adoptantes (
+    id_adoptante INT AUTO_INCREMENT PRIMARY KEY,
+    id_animal INT,
+    nombre VARCHAR(100),
+    telefono VARCHAR(20),
+    correo VARCHAR(100),
+    direccion VARCHAR(150),
+    fecha_solicitud DATE,
+    estado_solicitud ENUM('Pendiente','Aprobada','Rechazada') DEFAULT 'Pendiente',
+    FOREIGN KEY (id_animal) REFERENCES animales(id_animal)
+);
+
+-- Tabla de adopciones
+CREATE TABLE adopciones (
+    id_adopcion INT AUTO_INCREMENT PRIMARY KEY,
+    id_adoptante INT,
+    id_animal INT,
+    fecha_adopcion DATE,
+    seguimiento TEXT,
+    FOREIGN KEY (id_adoptante) REFERENCES adoptantes(id_adoptante),
+    FOREIGN KEY (id_animal) REFERENCES animales(id_animal)
+    FOREIGN KEY (id_usuario) REFERENCES usuarios(id)
+);
+
+-- Tabla de donaciones
+CREATE TABLE donaciones (
+    id_donacion INT AUTO_INCREMENT PRIMARY KEY,
+    nombre_donante VARCHAR(100),
+    monto DECIMAL(10,2),
+    tipo_donacion ENUM('Dinero','Alimento','Medicina','Otro') DEFAULT 'Dinero',
+    fecha_donacion DATE,
+    comentario TEXT
+);
+
+-- Tabla de voluntarios
+CREATE TABLE voluntarios (
+    id_voluntario INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100),
+    telefono VARCHAR(20),
+    correo VARCHAR(100),
+    rol ENUM('Rescatista','Cuidador','Administrador','Otro') DEFAULT 'Otro',
+    disponibilidad VARCHAR(100)
+);
+-- Tabla para reportar animales en situación de calle
+CREATE TABLE reportes_rescate (
+    id_reporte INT AUTO_INCREMENT PRIMARY KEY,
+    nombre_reportante VARCHAR(100) NOT NULL,
+    telefono_reportante VARCHAR(20),
+    email_reportante VARCHAR(100),
+    id_usuario INT NULL,
+    descripcion TEXT,
+    ubicacion_visto VARCHAR(200) NOT NULL,
+    fecha_reporte DATETIME DEFAULT CURRENT_TIMESTAMP,
+    foto_animal LONGBLOB,
+    FOREIGN KEY (id_usuario) REFERENCES usuarios(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+
+-- very good
+
+
+
